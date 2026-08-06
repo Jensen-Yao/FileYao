@@ -1,0 +1,12 @@
+node_modules/
+dist/
+data/
+uploads/
+.env
+.env.local
+*.log
+.DS_Store
+.ossutil_checkpoint/
+ossutil_output/
+.playwright-cli/
+output/
