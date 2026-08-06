@@ -87,6 +87,7 @@ app.get('/api/config', (_req, res) => {
     maxFilesPerTransfer: config.maxFilesPerTransfer,
     defaultExpiryHours: config.defaultExpiryHours,
     maxExpiryHours: config.maxExpiryHours,
+    directUpload: false,
   });
 });
 

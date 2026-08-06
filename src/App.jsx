@@ -184,14 +184,33 @@ function SendView({ config, onToast }) {
     for (let index = 0; index < selectedFiles.length; index += 1) {
       const file = selectedFiles[index];
       const localId = pending[index].localId;
-      const formData = new FormData();
-      formData.append('file', file);
       try {
-        const result = await api(`/api/transfers/${activeSession.code}/files`, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${activeSession.manageToken}` },
-          body: formData,
-        });
+        let result;
+        if (config.directUpload) {
+          const presigned = await api(`/api/transfers/${activeSession.code}/files/presign`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${activeSession.manageToken}` },
+            body: JSON.stringify({ name: file.name, type: file.type, size: file.size }),
+          });
+          const formData = new FormData();
+          Object.entries(presigned.fields).forEach(([key, value]) => formData.append(key, value));
+          formData.append('file', file);
+          const uploadResponse = await fetch(presigned.uploadUrl, { method: 'POST', body: formData });
+          if (!uploadResponse.ok) throw new Error('OSS 上传失败，请重试');
+          result = await api(`/api/transfers/${activeSession.code}/files/${presigned.fileId}/complete`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${activeSession.manageToken}` },
+            body: JSON.stringify({}),
+          });
+        } else {
+          const formData = new FormData();
+          formData.append('file', file);
+          result = await api(`/api/transfers/${activeSession.code}/files`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${activeSession.manageToken}` },
+            body: formData,
+          });
+        }
         setFiles(result.files.map((remoteFile) => ({ ...remoteFile, status: 'ready' })));
         onToast(`${file.name} 已上传`);
       } catch (error) {
@@ -393,7 +412,7 @@ function ReceiveView({ onToast }) {
 
 export default function App() {
   const [mode, setMode] = useState(() => new URLSearchParams(window.location.search).has('receive') ? 'receive' : 'send');
-  const [config, setConfig] = useState({ maxFileSizeMb: 1024, maxFilesPerTransfer: 20 });
+  const [config, setConfig] = useState({ maxFileSizeMb: 1024, maxFilesPerTransfer: 20, directUpload: false });
   const [toast, setToast] = useState(null);
 
   useEffect(() => {

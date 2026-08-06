@@ -11,6 +11,7 @@
 - 默认 24 小时过期，后台定时清理 OSS 对象和会话数据
 - 响应式桌面与移动端界面
 - 本地存储驱动，便于离线开发和测试
+- Cloudflare Pages Functions + D1 生产适配，公网文件直传 OSS
 
 ## 本地运行
 
@@ -49,6 +50,24 @@ ALIYUN_CLI_PATH=aliyun
 服务端调用已登录的阿里云 CLI。不要把 AccessKey、STS Token、CLI 配置文件或 `.env` 提交到仓库。
 
 生产部署建议使用 RAM 最小权限账号，仅允许指定 Bucket 下的 `transfers/*` 前缀执行上传、读取和删除操作。
+
+## 公网部署
+
+生产站点使用 Cloudflare Pages 承载前端和 Functions，阿里云 DNS 仅负责解析，文件仍然保存于阿里云 OSS：
+
+- `https://fileyao.jenseny.cn`
+- `https://fileyao.jenseny.top`
+
+Pages 生产环境使用 `wrangler.jsonc` 中的 D1 绑定和 OSS 变量，OSS 密钥通过 Pages Secret 保存。浏览器先从 Function 获取一次性 OSS 表单签名，再直传到 `transfers/` 前缀，不经过应用服务器。
+
+部署命令：
+
+```powershell
+npm run db:migrate
+npm run deploy
+```
+
+Bucket 已配置 CORS，仅允许 Pages 地址和本地开发地址；生命周期规则会在 4 天后清理 `transfers/` 对象，应用层传输码默认 24 小时过期。
 
 ## 生产运行
 
