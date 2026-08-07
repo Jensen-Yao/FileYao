@@ -2,14 +2,113 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f5f7f7" />
-    <meta name="description" content="免注册、免登录的临时文件与消息传递工具" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>FileYao - 文件传递</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="FileYao：免注册、免登录的临时文件与消息传递工具。" />
+    <meta name="theme-color" content="#f5f5f7" />
+    <link rel="canonical" href="https://fileyao.jenseny.cn/" />
+    <title>FileYao · 临时传文件与消息</title>
+    <link rel="icon" href="assets/fileyao-mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <header class="site-header">
+      <nav class="nav shell" aria-label="主导航">
+        <a class="brand" href="#top" aria-label="FileYao 首页">
+          <img src="assets/fileyao-mark.svg" alt="" width="28" height="28" />
+          <span>FileYao</span>
+        </a>
+        <div class="nav-links">
+          <a href="#how-it-works">怎么用</a>
+          <a href="#apps">软件</a>
+          <a href="https://github.com/Jensen-Yao/FileYao/releases" rel="noreferrer">版本</a>
+        </div>
+        <a class="nav-cta" href="https://fileyao.jenseny.cn">打开 FileYao <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero shell">
+        <div class="hero-copy">
+          <p class="eyebrow">FileYao · 随手传，马上收</p>
+          <h1>文件和消息，<br /><em>不必注册。</em></h1>
+          <p class="hero-lede">给内容一个短暂、清晰的去处。发送方生成一次性接收码，接收方用网页、Android 或 HarmonyOS 打开即可。</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="https://fileyao.jenseny.cn">立即使用 <span aria-hidden="true">↗</span></a>
+            <a class="button button-secondary" href="#apps">查看软件 <span aria-hidden="true">↓</span></a>
+          </div>
+          <p class="hero-note">默认 24 小时后失效 · 私有 OSS 存储 · 无账号体系</p>
+        </div>
+        <div class="hero-visual" aria-label="FileYao 接收码示意">
+          <div class="transfer-sheet">
+            <div class="sheet-topline"><span class="status-dot"></span><span>正在等待接收</span><span class="sheet-time">24:00</span></div>
+            <div class="code-display"><span class="code-label">一次性接收码</span><strong>8F4K&nbsp;2M7Q</strong></div>
+            <div class="qr-grid" aria-hidden="true">
+              <span class="qr-corner corner-a"></span><span class="qr-corner corner-b"></span><span class="qr-corner corner-c"></span>
+              <span class="qr-dots"></span>
+            </div>
+            <p class="sheet-caption">分享二维码或接收码</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="promise-band" aria-label="产品特点">
+        <div class="shell promise-grid">
+          <div><span class="promise-index">01</span><strong>轻</strong><p>打开网页就能传，应用只负责把你带到 FileYao。</p></div>
+          <div><span class="promise-index">02</span><strong>快</strong><p>一次性接收码让跨设备传递只需几步。</p></div>
+          <div><span class="promise-index">03</span><strong>稳</strong><p>文件留在私有对象存储，浏览器拿到短时地址。</p></div>
+        </div>
+      </section>
+
+      <section class="workflow shell" id="how-it-works">
+        <div class="section-heading">
+          <p class="eyebrow">清晰的三步</p>
+          <h2>从发送到收到，<br />每一步都看得见。</h2>
+        </div>
+        <ol class="steps">
+          <li><span>1</span><div><h3>创建内容</h3><p>添加文件，或写下要传递的消息。无需填写邮箱和手机号。</p></div></li>
+          <li><span>2</span><div><h3>分享接收码</h3><p>发送方获得 8 位接收码和二维码，分享给指定的人。</p></div></li>
+          <li><span>3</span><div><h3>扫码或输入</h3><p>接收方输入接收码，或打开扫码框扫描二维码完成接收。</p></div></li>
+        </ol>
+      </section>
+
+      <section class="apps-band" id="apps">
+        <div class="shell apps-layout">
+          <div class="section-heading">
+            <p class="eyebrow">随身的软件</p>
+            <h2>网页之外，<br />也有原生入口。</h2>
+            <p>两个轻量客户端都不保存云端密钥，只把熟悉的 FileYao 体验带到你的设备上。</p>
+          </div>
+          <div class="app-list">
+            <article class="app-row">
+              <div class="app-icon android-icon">A</div>
+              <div class="app-meta"><h3>FileYao for Android</h3><p>WebView 应用 · 支持扫码接收</p></div>
+              <a class="download-link" href="https://fileyao.jenseny.cn/downloads/FileYao-Android.apk">下载 APK <span aria-hidden="true">↗</span></a>
+            </article>
+            <article class="app-row">
+              <div class="app-icon harmony-icon">H</div>
+              <div class="app-meta"><h3>FileYao for HarmonyOS</h3><p>ArkTS 应用 · 开发包，需签名</p></div>
+              <a class="download-link" href="https://fileyao.jenseny.cn/downloads/FileYao-HarmonyOS.app">下载 .app <span aria-hidden="true">↗</span></a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="trust shell">
+        <div class="trust-copy"><p class="eyebrow">给临时内容的边界</p><h2>少一点打扰，<br />多一点掌控。</h2></div>
+        <div class="trust-points"><p><strong>免登录</strong><br />没有账号、联系人或社交关系，打开就能开始。</p><p><strong>会过期</strong><br />接收内容默认 24 小时后失效，减少长期暴露。</p><p><strong>短时地址</strong><br />下载通过短时签名链接完成，客户端不携带云端凭据。</p></div>
+      </section>
+
+      <section class="closing shell">
+        <p class="eyebrow">现在就开始</p>
+        <h2>把文件交给<br /><em>下一台设备。</em></h2>
+        <a class="button button-primary" href="https://fileyao.jenseny.cn">打开 FileYao <span aria-hidden="true">↗</span></a>
+      </section>
+    </main>
+
+    <footer class="footer shell">
+      <div><a class="brand" href="#top"><img src="assets/fileyao-mark.svg" alt="" width="24" height="24" /><span>FileYao</span></a><p>临时文件与消息传递工具</p></div>
+      <div class="footer-links"><a href="https://fileyao.jenseny.cn">fileyao.jenseny.cn</a><a href="https://github.com/Jensen-Yao/FileYao/releases">GitHub Releases</a><a href="https://fileyao.jenseny.top">备用域名</a></div>
+      <p class="copyright">© 2026 FileYao</p>
+    </footer>
   </body>
 </html>
