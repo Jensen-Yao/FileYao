@@ -335,7 +335,8 @@ function parseScannedCode(value) {
   const text = String(value || '').trim();
   try {
     const url = new URL(text);
-    const receiveCode = url.searchParams.get('receive');
+    const pathCode = url.pathname.split('/').filter(Boolean).at(-1);
+    const receiveCode = url.searchParams.get('receive') || url.searchParams.get('code') || (pathCode && pathCode.length >= 8 ? pathCode : '');
     if (receiveCode) return receiveCode.replace(/[^a-z0-9]/gi, '').toUpperCase();
   } catch {
     // QR codes can contain a plain transfer code as well as a full receive URL.
@@ -350,12 +351,11 @@ function ScanModal({ onClose, onCode }) {
   useEffect(() => {
     let controls;
     let cancelled = false;
-    let reader;
     const startScanner = async () => {
       try {
         const { BrowserQRCodeReader } = await import('@zxing/browser');
         if (cancelled) return;
-        reader = new BrowserQRCodeReader();
+        const reader = new BrowserQRCodeReader();
         controls = await reader.decodeFromConstraints(
           { audio: false, video: { facingMode: { ideal: 'environment' } } },
           videoRef.current,
@@ -376,7 +376,6 @@ function ScanModal({ onClose, onCode }) {
     return () => {
       cancelled = true;
       controls?.stop();
-      reader?.reset();
     };
   }, [onCode]);
 

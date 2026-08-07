@@ -1,99 +1,64 @@
 # FileYao
 
-免注册、免登录的临时文件与消息传递工具。发送端创建一次性接收码，文件保存到私有阿里云 OSS Bucket，接收端通过接收码获取短时签名下载地址。
+FileYao 是一个免注册、免登录的临时文件与消息传递工具。发送方上传文件或写下消息，接收方通过一次性接收码或二维码打开内容，适合在手机、电脑和不同系统之间快速传递资料。
 
-## 功能
+## 立即使用
 
-- 8 位一次性接收码
-- 文件拖拽、多文件上传和消息传递
-- 私有 OSS Bucket 与短时签名下载地址
-- 管理令牌只保存在发送端浏览器
-- 默认 24 小时过期，后台定时清理 OSS 对象和会话数据
-- 响应式桌面与移动端界面
-- 本地存储驱动，便于离线开发和测试
-- Cloudflare Pages Functions + D1 生产适配，公网文件直传 OSS
+- [打开 FileYao](https://fileyao.jenseny.cn)
+- [备用域名 fileyao.jenseny.top](https://fileyao.jenseny.top)
+- [下载 Android 版](https://fileyao.jenseny.cn/downloads/FileYao-Android.apk)
+- [下载 HarmonyOS 版](https://fileyao.jenseny.cn/downloads/FileYao-HarmonyOS.app)
+- [查看版本与安装包](https://github.com/Jensen-Yao/FileYao/releases)
 
-## 本地运行
+## 它能做什么
 
-要求 Node.js 22.5 或更高版本，后端使用 Node 内置 SQLite。
+- **临时传文件**：支持拖放和多文件上传，适合照片、文档、压缩包等日常资料。
+- **传递消息**：可以只发送一段文字，不需要额外注册账号或建立联系人。
+- **二维码接收**：发送方分享二维码，接收方点击“扫码接收”即可在弹出的扫码框中读取。
+- **多端使用**：网页、Android 和 HarmonyOS 软件使用同一套接收流程。
 
-```powershell
-npm install
-npm run dev
-```
+## 使用方法
 
-默认地址：
+### 发送内容
 
-- 前端：`http://localhost:5173`
-- API：`http://localhost:8787`
+1. 打开 [FileYao](https://fileyao.jenseny.cn)，选择“发送”。
+2. 添加文件，或输入要传递的消息。
+3. 点击发送，页面会生成一次性接收码和二维码。
+4. 将接收码告诉对方，或直接分享二维码链接。
 
-端口被占用时可以覆盖：
+### 接收内容
 
-```powershell
-$env:PORT='8899'
-$env:API_PROXY='http://localhost:8899'
-npm run dev:web -- --port 5174
-```
+1. 打开 FileYao，选择“接收”。
+2. 输入 8 位接收码，或者点击“扫码接收”并允许摄像头权限。
+3. 扫描发送方的二维码后确认内容，文件会通过临时下载地址获取。
 
-## OSS 配置
+接收端的扫码框只在需要时弹出，不会占用接收页面的常规布局。扫码功能需要浏览器或 App 获得摄像头权限。
 
-复制 `.env.example` 为 `.env`，设置：
+## 软件说明
 
-```dotenv
-STORAGE_DRIVER=oss-cli
-OSS_BUCKET=your-private-bucket
-OSS_ENDPOINT=oss-cn-hangzhou.aliyuncs.com
-ALIYUN_PROFILE=your-cli-profile
-ALIYUN_CLI_PATH=aliyun
-```
+### Android
 
-服务端调用已登录的阿里云 CLI。不要把 AccessKey、STS Token、CLI 配置文件或 `.env` 提交到仓库。
+Android 版是轻量 WebView 应用，打开即进入 FileYao 网页，不在客户端保存云端密钥。当前提供可直接安装的 APK，首次安装时系统可能显示“未知来源”提示，请确认来源后安装。
 
-生产部署建议使用 RAM 最小权限账号，仅允许指定 Bucket 下的 `transfers/*` 前缀执行上传、读取和删除操作。
+[下载 FileYao-Android.apk](https://fileyao.jenseny.cn/downloads/FileYao-Android.apk) · [Release 页面](https://github.com/Jensen-Yao/FileYao/releases/tag/v1.0.0)
 
-## 公网部署
+### HarmonyOS
 
-生产站点使用 Cloudflare Pages 承载前端和 Functions，阿里云 DNS 仅负责解析，文件仍然保存于阿里云 OSS：
+HarmonyOS 版使用 ArkTS WebView，并支持调用摄像头完成扫码接收。网站提供的是已构建但未使用个人签名证书签名的 `.app` 开发包，适合开发者在 DevEco Studio 或 AppGallery Connect 流程中继续签名和安装；它不是可直接提交应用市场的最终包。
 
-- `https://fileyao.jenseny.cn`
-- `https://fileyao.jenseny.top`
+[下载 FileYao-HarmonyOS.app](https://fileyao.jenseny.cn/downloads/FileYao-HarmonyOS.app) · [下载 `.app.zip` Release 资产](https://github.com/Jensen-Yao/FileYao/releases/tag/v1.0.0)
 
-Pages 生产环境使用 `wrangler.jsonc` 中的 D1 绑定和 OSS 变量，OSS 密钥通过 Pages Secret 保存。浏览器先从 Function 获取一次性 OSS 表单签名，再直传到 `transfers/` 前缀，不经过应用服务器。
+## 有效期与隐私
 
-部署命令：
+- FileYao 不要求创建账号，也不收集联系人列表。
+- 接收码和下载地址用于临时访问，内容默认在 24 小时后失效；服务端会按清理策略删除过期对象。
+- 文件存储在私有对象存储中，浏览器只获得短时下载地址；Android 和 HarmonyOS 客户端不包含阿里云 AccessKey 或 Secret。
+- 请不要上传违法、侵权或包含高敏感个人信息的内容，也不要把接收码公开发布到不受信任的地方。
 
-```powershell
-npm run db:migrate
-npm run deploy
-```
+## 开发与部署
 
-Bucket 已配置 CORS，仅允许 Pages 地址和本地开发地址；生命周期规则会在 4 天后清理 `transfers/` 对象，应用层传输码默认 24 小时过期。
+如果你要自行运行、配置 OSS、构建移动端或部署 Cloudflare Pages，请阅读 [开发与部署说明](docs/development.md)。仓库不会提交任何云服务密钥、签名证书或密码文件。
 
-## 生产运行
+## 许可证
 
-```powershell
-npm run build
-npm start
-```
-
-Express 会同时提供 API 和 `dist` 静态文件。SQLite 数据库默认位于 `data/fileyao.sqlite`，部署时必须为 `data` 配置持久磁盘。
-
-## 验证
-
-```powershell
-npm test
-npm run build
-```
-
-## 移动端
-
-仓库包含两个不依赖云端密钥的移动端 WebView 工程：
-
-- `android/`：原生 Android，包名 `com.github.jensenyao.fileyao`
-- `harmony/`：HarmonyOS ArkTS，bundleName `io.github.jensenyao.fileyao`
-
-网页底部提供 Android 与鸿蒙下载按钮，当前产物位于 `public/downloads/`。Android 下载包是可安装的调试 APK；鸿蒙下载包是已验证构建流程的未签名 `.app`，需要在 AppGallery Connect 为上述 bundleName 创建应用和发布 Profile 后重新签名，不能直接作为商店包发布。
-
-移动端均只加载 `https://fileyao.jenseny.cn`，文件仍由网页端通过一次性 OSS 签名完成上传和下载，客户端不包含 AccessKey、Secret 或其他云端凭据。
-
-接收端点击“扫码接收”后才会请求摄像头权限；二维码扫描器以弹层打开，不占用接收页面的常规布局。
+本项目当前用于个人和小范围文件传递。代码和部署方式以仓库实际内容为准，二次部署前请自行检查存储、访问控制和数据保留策略。
