@@ -17,6 +17,7 @@ import {
   Plus,
   QrCode,
   RefreshCw,
+  ScanLine,
   Send,
   ShieldCheck,
   UploadCloud,
@@ -330,15 +331,92 @@ function SendView({ config, onToast }) {
   );
 }
 
+function parseScannedCode(value) {
+  const text = String(value || '').trim();
+  try {
+    const url = new URL(text);
+    const receiveCode = url.searchParams.get('receive');
+    if (receiveCode) return receiveCode.replace(/[^a-z0-9]/gi, '').toUpperCase();
+  } catch {
+    // QR codes can contain a plain transfer code as well as a full receive URL.
+  }
+  return text.replace(/[^a-z0-9]/gi, '').toUpperCase();
+}
+
+function ScanModal({ onClose, onCode }) {
+  const videoRef = useRef(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let controls;
+    let cancelled = false;
+    let reader;
+    const startScanner = async () => {
+      try {
+        const { BrowserQRCodeReader } = await import('@zxing/browser');
+        if (cancelled) return;
+        reader = new BrowserQRCodeReader();
+        controls = await reader.decodeFromConstraints(
+          { audio: false, video: { facingMode: { ideal: 'environment' } } },
+          videoRef.current,
+          (result, _decodeError, scannerControls) => {
+            controls = scannerControls;
+            if (cancelled || !result) return;
+            controls.stop();
+            onCode(parseScannedCode(result.getText()));
+          },
+        );
+        if (cancelled) controls.stop();
+      } catch (scanError) {
+        if (!cancelled) setError(scanError?.name === 'NotAllowedError' ? '请允许摄像头权限后重试。' : '无法打开摄像头，请检查设备权限。');
+      }
+    };
+    startScanner();
+
+    return () => {
+      cancelled = true;
+      controls?.stop();
+      reader?.reset();
+    };
+  }, [onCode]);
+
+  return (
+    <div className="scanner-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <section className="scanner-dialog" role="dialog" aria-modal="true" aria-labelledby="scanner-title">
+        <div className="scanner-header">
+          <div>
+            <p className="eyebrow">扫码接收</p>
+            <h2 id="scanner-title">对准二维码</h2>
+          </div>
+          <button className="icon-button scanner-close" type="button" onClick={onClose} title="关闭扫码" aria-label="关闭扫码">
+            <X size={19} />
+          </button>
+        </div>
+        <div className="scanner-viewport">
+          <video ref={videoRef} muted playsInline autoPlay aria-label="二维码摄像头预览" />
+          <span className="scanner-corner top-left" />
+          <span className="scanner-corner top-right" />
+          <span className="scanner-corner bottom-left" />
+          <span className="scanner-corner bottom-right" />
+          {error && <div className="scanner-error"><ScanLine size={22} /><span>{error}</span></div>}
+        </div>
+        <p className="scanner-hint">将 FileYao 接收二维码放入取景框内，识别后会自动打开内容。</p>
+        <button className="secondary-button" type="button" onClick={onClose}>取消</button>
+      </section>
+    </div>
+  );
+}
+
 function ReceiveView({ onToast }) {
   const [code, setCode] = useState(() => new URLSearchParams(window.location.search).get('receive') || '');
   const [transfer, setTransfer] = useState(null);
   const [loading, setLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
 
-  const receive = async (event) => {
+  const receive = async (event, nextCode = code) => {
     event?.preventDefault();
-    const normalized = code.replace(/[^a-z0-9]/gi, '').toUpperCase();
+    const normalized = parseScannedCode(nextCode);
     if (normalized.length < 8) {
       onToast('请输入完整的 8 位接收码', 'error');
       return;
@@ -354,6 +432,16 @@ function ReceiveView({ onToast }) {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleScannedCode = (scannedCode) => {
+    setScanOpen(false);
+    if (scannedCode.length < 8) {
+      onToast('二维码中没有找到有效的接收码', 'error');
+      return;
+    }
+    setCode(scannedCode);
+    receive(undefined, scannedCode);
   };
 
   return (
@@ -380,10 +468,16 @@ function ReceiveView({ onToast }) {
               placeholder="ABCD-EFGH"
               onChange={(event) => setCode(event.target.value.toUpperCase())}
             />
-            <button className="primary-button compact" type="submit" disabled={loading}>
-              {loading ? <LoaderCircle className="spin" size={16} /> : <ArrowDownToLine size={16} />}
-              查看内容
-            </button>
+            <div className="code-actions">
+              <button className="primary-button compact" type="submit" disabled={loading}>
+                {loading ? <LoaderCircle className="spin" size={16} /> : <ArrowDownToLine size={16} />}
+                查看内容
+              </button>
+              <button className="scan-button" type="button" onClick={() => setScanOpen(true)} disabled={loading}>
+                <ScanLine size={16} />
+                扫码接收
+              </button>
+            </div>
           </div>
         </form>
 
@@ -407,6 +501,7 @@ function ReceiveView({ onToast }) {
           <div className="receive-placeholder"><QrCode size={30} strokeWidth={1.4} /><span>接收码通常是 8 位字母和数字</span></div>
         )}
       </section>
+      {scanOpen && <ScanModal onClose={() => setScanOpen(false)} onCode={handleScannedCode} />}
     </div>
   );
 }

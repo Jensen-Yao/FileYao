@@ -1,4 +1,4 @@
-import { common } from '@kit.AbilityKit';
+import { abilityAccessCtrl, common, Permissions } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { webview } from '@kit.ArkWeb';
 
@@ -29,6 +29,26 @@ struct Index {
     });
   }
 
+  private async requestCameraPermission(request: PermissionRequest): Promise<void> {
+    if (!this.context) {
+      request.deny();
+      return;
+    }
+    try {
+      const manager = abilityAccessCtrl.createAtManager();
+      const permissions: Permissions[] = ['ohos.permission.CAMERA'];
+      const result = await manager.requestPermissionsFromUser(this.context, permissions);
+      if (result.authResults.length > 0 && result.authResults[0] === 0) {
+        request.grant(['TYPE_VIDEO_CAPTURE']);
+      } else {
+        request.deny();
+      }
+    } catch (error) {
+      request.deny();
+      hilog.error(LOG_DOMAIN, LOG_TAG, 'Camera permission request failed: %{public}s', JSON.stringify(error));
+    }
+  }
+
   build() {
     Stack() {
       Web({ src: START_URL, controller: this.controller })
@@ -41,6 +61,14 @@ struct Index {
         .onErrorReceive((event) => {
           this.loading = false;
           hilog.error(LOG_DOMAIN, LOG_TAG, 'FileYao web error: %{public}s', event.error.getErrorInfo());
+        })
+        .onPermissionRequest((event) => {
+          const resources = event.request.getAccessibleResource();
+          if (resources.indexOf('TYPE_VIDEO_CAPTURE') >= 0) {
+            void this.requestCameraPermission(event.request);
+          } else {
+            event.request.deny();
+          }
         })
         .onShowFileSelector(() => false)
         .onDownloadStart((event) => {

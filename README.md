@@ -95,3 +95,5 @@ npm run build
 网页底部提供 Android 与鸿蒙下载按钮，当前产物位于 `public/downloads/`。Android 下载包是可安装的调试 APK；鸿蒙下载包是已验证构建流程的未签名 `.app`，需要在 AppGallery Connect 为上述 bundleName 创建应用和发布 Profile 后重新签名，不能直接作为商店包发布。
 
 移动端均只加载 `https://fileyao.jenseny.cn`，文件仍由网页端通过一次性 OSS 签名完成上传和下载，客户端不包含 AccessKey、Secret 或其他云端凭据。
+
+接收端点击“扫码接收”后才会请求摄像头权限；二维码扫描器以弹层打开，不占用接收页面的常规布局。

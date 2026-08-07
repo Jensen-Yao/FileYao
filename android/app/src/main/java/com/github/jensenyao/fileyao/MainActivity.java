@@ -2,9 +2,11 @@ package com.github.jensenyao.fileyao;
 
 import android.app.Activity;
 import android.app.DownloadManager;
+import android.Manifest;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
@@ -16,6 +18,7 @@ import android.view.ViewGroup;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
 import android.webkit.JsResult;
+import android.webkit.PermissionRequest;
 import android.webkit.URLUtil;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -34,11 +37,13 @@ import android.widget.Toast;
 public final class MainActivity extends Activity {
     private static final String START_URL = "https://fileyao.jenseny.cn/?shell=android";
     private static final int FILE_CHOOSER_REQUEST = 401;
+    private static final int CAMERA_PERMISSION_REQUEST = 402;
 
     private WebView webView;
     private ProgressBar progressBar;
     private View errorView;
     private ValueCallback<Uri[]> filePathCallback;
+    private PermissionRequest pendingCameraRequest;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -167,6 +172,29 @@ public final class MainActivity extends Activity {
                 result.cancel();
                 return true;
             }
+
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                runOnUiThread(() -> {
+                    boolean needsCamera = false;
+                    for (String resource : request.getResources()) {
+                        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) {
+                            needsCamera = true;
+                            break;
+                        }
+                    }
+                    if (!needsCamera) {
+                        request.deny();
+                        return;
+                    }
+                    if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                        pendingCameraRequest = request;
+                        requestPermissions(new String[]{Manifest.permission.CAMERA}, CAMERA_PERMISSION_REQUEST);
+                        return;
+                    }
+                    request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                });
+            }
         });
 
         DownloadListener downloadListener = (url, userAgent, contentDisposition, mimetype, contentLength) -> {
@@ -207,6 +235,20 @@ public final class MainActivity extends Activity {
     }
 
     @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != CAMERA_PERMISSION_REQUEST || pendingCameraRequest == null) return;
+        PermissionRequest request = pendingCameraRequest;
+        pendingCameraRequest = null;
+        if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+        } else {
+            request.deny();
+            Toast.makeText(this, "需要摄像头权限才能扫码接收", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
     public void onBackPressed() {
         if (webView.canGoBack()) webView.goBack();
         else super.onBackPressed();
@@ -215,6 +257,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         if (filePathCallback != null) filePathCallback.onReceiveValue(null);
+        if (pendingCameraRequest != null) pendingCameraRequest.deny();
         webView.stopLoading();
         webView.destroy();
         super.onDestroy();

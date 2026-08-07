@@ -5,7 +5,7 @@ This is a native Android WebView shell for `https://fileyao.jenseny.cn`.
 - `applicationId`: `com.github.jensenyao.fileyao`
 - Version: `1.0.0` / `1`
 - Minimum SDK: 26
-- Permission: `android.permission.INTERNET`
+- Permissions: `android.permission.INTERNET`; `android.permission.CAMERA` is requested only after tapping the scan button.
 
 Build with JDK 17 and Android SDK 36:
 
