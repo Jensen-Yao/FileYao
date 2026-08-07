@@ -1,0 +1,9 @@
+{
+  "string": [
+    { "name": "app_name", "value": "FileYao" },
+    { "name": "module_desc", "value": "FileYao temporary file and message transfer" },
+    { "name": "EntryAbility_desc", "value": "FileYao transfer" },
+    { "name": "EntryAbility_label", "value": "FileYao" },
+    { "name": "internet_permission_reason", "value": "Used to connect to the FileYao transfer service." }
+  ]
+}

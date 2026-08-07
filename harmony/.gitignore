@@ -1,0 +1,6 @@
+.hvigor/
+build/
+node_modules/
+*.log
+local/
+signing/

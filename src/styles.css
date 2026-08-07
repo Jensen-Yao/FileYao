@@ -116,6 +116,15 @@ h1 { font-size: clamp(34px, 4vw, 54px); line-height: 1.06; letter-spacing: -.02e
 
 .app-footer { max-width: 1240px; width: calc(100% - 64px); margin: 0 auto; border-top: 1px solid var(--line); padding: 16px 0 20px; display: flex; justify-content: space-between; color: #8c9996; font-size: 11px; }
 .app-footer span:last-child { display: inline-flex; align-items: center; gap: 5px; }
+.download-band { width: 100%; border-top: 1px solid var(--line); background: rgba(237, 243, 241, .68); }
+.download-band-inner { width: min(1120px, calc(100% - 64px)); margin: 0 auto; padding: 27px 0 29px; display: flex; align-items: center; justify-content: space-between; gap: 30px; }
+.download-band h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
+.download-band p:not(.eyebrow) { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+.download-actions { display: flex; gap: 10px; flex: 0 0 auto; }
+.download-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; color: #fff; background: var(--teal); text-decoration: none; border-radius: 8px; padding: 10px 13px; font-size: 12px; font-weight: 700; box-shadow: 0 6px 14px rgba(8, 127, 115, .15); transition: transform .18s, background .18s, box-shadow .18s; }
+.download-button:hover { color: #fff; background: var(--teal-dark); transform: translateY(-1px); box-shadow: 0 9px 19px rgba(8, 127, 115, .2); }
+.download-button.secondary-download { color: var(--ink); background: var(--surface); box-shadow: 0 4px 12px rgba(28, 60, 54, .08); }
+.download-button.secondary-download:hover { color: var(--ink); background: #fff; }
 .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; color: white; background: var(--ink); border-radius: 7px; padding: 11px 15px; box-shadow: 0 10px 30px rgba(23, 33, 32, .2); font-size: 12px; z-index: 20; }
 .toast.error { background: #a64537; }
 .primary-button:active:not(:disabled), .secondary-button:active:not(:disabled), .code-copy:active, .icon-button:active { transform: scale(.97); }
@@ -163,7 +172,8 @@ h1 { font-size: clamp(34px, 4vw, 54px); line-height: 1.06; letter-spacing: -.02e
   .receive-intro { margin-bottom: 44px; }
   .receive-intro h1 br { display: none; }
   .receive-layout { max-width: 560px; }
-  .app-footer { gap: 14px; flex-direction: column; }
+.app-footer { gap: 14px; flex-direction: column; }
+  .download-band-inner { width: calc(100% - 36px); align-items: flex-start; flex-direction: column; gap: 19px; }
 }
 
 @media (max-width: 520px) {
@@ -181,6 +191,9 @@ h1 { font-size: clamp(34px, 4vw, 54px); line-height: 1.06; letter-spacing: -.02e
   .code-input-wrap .primary-button { width: 100%; }
   .code-badge strong { font-size: 23px; }
   .app-footer { font-size: 10px; }
+  .download-band-inner { width: calc(100% - 28px); }
+  .download-actions { width: 100%; }
+  .download-button { flex: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

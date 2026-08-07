@@ -6,6 +6,7 @@ import {
   Clipboard,
   Clock3,
   Copy,
+  Download,
   FileArchive,
   FileImage,
   FileText,
@@ -410,10 +411,35 @@ function ReceiveView({ onToast }) {
   );
 }
 
+function DownloadBand() {
+  return (
+    <section className="download-band" aria-labelledby="download-title">
+      <div className="download-band-inner">
+        <div>
+          <p className="eyebrow">随身使用</p>
+          <h2 id="download-title">把 FileYao 带到手机上</h2>
+          <p>打开 App 后即可继续使用同一套免注册传输服务。</p>
+        </div>
+        <div className="download-actions">
+          <a className="download-button" href="/downloads/FileYao-Android.apk" download>
+            <Download size={16} />
+            Android 版
+          </a>
+          <a className="download-button secondary-download" href="/downloads/FileYao-HarmonyOS.app" download>
+            <Download size={16} />
+            鸿蒙版
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function App() {
   const [mode, setMode] = useState(() => new URLSearchParams(window.location.search).has('receive') ? 'receive' : 'send');
   const [config, setConfig] = useState({ maxFileSizeMb: 1024, maxFilesPerTransfer: 20, directUpload: false });
   const [toast, setToast] = useState(null);
+  const isMobileShell = new URLSearchParams(window.location.search).has('shell') || /FileYao(Android|Harmony)/.test(navigator.userAgent);
 
   useEffect(() => {
     api('/api/config').then(setConfig).catch(() => {});
@@ -439,6 +465,8 @@ export default function App() {
       </header>
 
       <main>{mode === 'send' ? <SendView config={config} onToast={showToast} /> : <ReceiveView onToast={showToast} />}</main>
+
+      {!isMobileShell && <DownloadBand />}
 
       <footer className="app-footer">
         <span>FileYao / 临时文件与消息传递</span>
