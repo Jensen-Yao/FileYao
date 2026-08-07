@@ -548,7 +548,7 @@ export default function App() {
     <div className="app-shell">
       <header className="app-header">
         <a className="brand" href="/" aria-label="FileYao 首页">
-          <span className="brand-mark"><ArrowUpFromLine size={18} /><ArrowDownToLine size={13} /></span>
+          <img className="brand-mark" src="/logo.jpg" alt="FileYao" width="33" height="33" />
           <span>FileYao</span>
         </a>
         <nav className="mode-switch" aria-label="传输模式">

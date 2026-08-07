@@ -22,7 +22,7 @@ a:focus-visible { outline: 3px solid #86b7ff; outline-offset: 4px; border-radius
 .site-header { position: sticky; top: 0; z-index: 10; background: rgba(245, 245, 247, .82); backdrop-filter: saturate(180%) blur(18px); border-bottom: 1px solid rgba(20,20,22,.08); }
 .nav { min-height: 64px; display: flex; align-items: center; gap: 28px; }
 .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; letter-spacing: .01em; }
-.brand img { display: block; }
+.brand img { display: block; border-radius: 7px; }
 .nav-links { display: flex; gap: 24px; margin-left: auto; color: var(--muted); font-size: 14px; }
 .nav-links a, .footer-links a { transition: color .18s ease; }
 .nav-links a:hover, .footer-links a:hover { color: var(--ink); }

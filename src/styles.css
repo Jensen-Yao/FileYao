@@ -26,9 +26,7 @@ button:active:not(:disabled) { transform: scale(.97); transition: transform 100m
 .app-shell { min-height: 100vh; display: flex; flex-direction: column; background: #f5f7f7; }
 .app-header { height: 76px; display: flex; align-items: center; justify-content: space-between; max-width: 1240px; width: calc(100% - 64px); margin: 0 auto; position: sticky; top: 0; z-index: 10; background: rgba(245, 247, 247, .76); backdrop-filter: blur(18px) saturate(145%); -webkit-backdrop-filter: blur(18px) saturate(145%); }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; font-size: 18px; letter-spacing: 0; }
-.brand-mark { width: 33px; height: 33px; display: grid; place-items: center; position: relative; color: var(--surface); background: var(--teal); border-radius: 10px; box-shadow: 0 5px 13px rgba(8, 127, 115, .23); }
-.brand-mark svg:first-child { position: absolute; top: 5px; }
-.brand-mark svg:last-child { position: absolute; bottom: 5px; }
+.brand-mark { width: 33px; height: 33px; border-radius: 10px; object-fit: cover; box-shadow: 0 5px 13px rgba(8, 127, 115, .23); }
 .mode-switch { display: flex; padding: 4px; border: 1px solid rgba(179, 197, 192, .62); background: rgba(225, 234, 231, .72); border-radius: 13px; box-shadow: inset 0 1px 0 rgba(255,255,255,.8); }
 .mode-switch button { border: 0; background: transparent; color: var(--muted); border-radius: 8px; padding: 8px 16px; display: inline-flex; align-items: center; gap: 7px; font-weight: 700; font-size: 13px; }
 .mode-switch button.selected { color: var(--ink); background: rgba(255,255,255,.96); box-shadow: 0 3px 10px rgba(34, 63, 57, .13), inset 0 1px 0 rgba(255,255,255,.88); }

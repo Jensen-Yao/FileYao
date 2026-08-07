@@ -5,7 +5,7 @@
 
     <application
         android:allowBackup="false"
-        android:icon="@drawable/ic_launcher"
+        android:icon="@drawable/logo"
         android:label="FileYao"
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
