@@ -84,7 +84,7 @@ Bucket CORS 应只允许生产域名和本地开发地址。默认接收码有�
 
 ## Release 与下载
 
-GitHub Release `v1.0.0` 包含：
+GitHub Release `v1.0.1` 包含：
 
 - `FileYao-Android.apk`
 - `FileYao-HarmonyOS.app.zip`（GitHub 不接受直接上传 `.app` 扩展名，因此使用 ZIP 保存）
