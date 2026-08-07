@@ -1,10 +1,10 @@
-{
+﻿{
   "app": {
     "bundleName": "io.github.jensenyao.fileyao",
     "vendor": "Jensen-Yao",
-    "versionCode": 2,
-    "versionName": "1.0.1",
-    "icon": "$media:app_icon",
+    "versionCode": 3,
+    "versionName": "1.0.2",
+    "icon": "$media:logo",
     "label": "$string:app_name"
   }
 }
